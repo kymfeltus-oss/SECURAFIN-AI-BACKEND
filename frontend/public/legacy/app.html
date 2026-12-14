@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#050712">
+  <meta name="description" content="FELTUS BASE workspace for projects, data, storage, access, and recovery.">
+  <link rel="icon" href="data:,">
+  <title>Workspace · FELTUS BASE</title>
+  <link rel="stylesheet" href="/legacy/app.css">
+  <script src="/legacy/app.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to workspace</a>
+  <div class="app-shell">
+    <aside class="sidebar" aria-label="Workspace navigation">
+      <a class="brand" href="/" aria-label="SecuraFin-AI workspace home">
+        <span class="brand-mark" aria-hidden="true">F</span><span class="brand-copy"><strong>FELTUS</strong><small>BASE WORKSPACE</small></span>
+      </a>
+      <div class="sidebar-label">WORKSPACE</div>
+      <nav class="primary-nav" aria-label="Primary">
+        <button class="nav-item active" data-view="overview" aria-current="page"><span class="nav-icon" aria-hidden="true">⌂</span><span>Overview</span></button>
+        <button class="nav-item" data-view="projects"><span class="nav-icon" aria-hidden="true">▦</span><span>Projects</span></button>
+        <button class="nav-item" data-view="models"><span class="nav-icon" aria-hidden="true">▤</span><span>Models &amp; data</span></button>
+        <button class="nav-item" data-view="members"><span class="nav-icon" aria-hidden="true">♧</span><span>Members</span></button>
+        <button class="nav-item" data-view="storage"><span class="nav-icon" aria-hidden="true">▣</span><span>Storage</span></button>
+        <button class="nav-item" data-view="realtime"><span class="nav-icon" aria-hidden="true">⌁</span><span>Realtime</span></button>
+        <button class="nav-item" data-view="backups"><span class="nav-icon" aria-hidden="true">⟳</span><span>Backups &amp; recovery</span></button>
+        <button class="nav-item" data-view="keys"><span class="nav-icon" aria-hidden="true">⌘</span><span>API keys</span></button>
+      </nav>
+      <div class="sidebar-bottom">
+        <button class="nav-item" data-view="account"><span class="nav-icon" aria-hidden="true">⚙</span><span>Account &amp; diagnostics</span></button>
+        <div class="sidebar-foot"><span class="pulse-dot"></span><span id="connectionLabel">Checking live services</span></div>
+      </div>
+    </aside>
+
+    <div class="workspace">
+      <header class="topbar">
+        <button class="mobile-brand" data-view="overview" aria-label="Go to overview"><span class="brand-mark" aria-hidden="true">F</span><span>FELTUS BASE</span></button>
+        <button class="sidebar-collapse" data-action="sidebar-toggle" aria-label="Collapse or expand navigation" title="Collapse or expand navigation">☰</button>
+        <div class="crumbs"><span>Workspace</span><span aria-hidden="true">/</span><strong id="crumbCurrent">Overview</strong></div>
+        <div class="topbar-actions">
+          <div id="topAuthActions" class="top-auth-actions" hidden>
+            <button class="button button-secondary button-small" data-action="auth-login">Sign In</button>
+            <button class="button button-primary button-small" data-action="auth-signup">Create Account</button>
+          </div>
+          <div id="workspacePrimaryActions" class="workspace-primary-actions" hidden>
+            <label class="sr-only" for="headerProjectSwitcher">Switch project</label>
+            <select id="headerProjectSwitcher" aria-label="Switch project"><option value="">Select project</option></select>
+            <button class="button button-secondary button-small" data-action="global-create">＋ Create</button>
+            <button class="button button-secondary button-small" data-action="connect-app">Connect App</button>
+            <button class="button button-primary button-small" data-action="new-project">＋ New Project</button>
+          </div>
+          <button class="health-indicator" id="healthIndicator" data-action="health-checks" data-status="checking" aria-label="Check service health"><span class="health-dot" aria-hidden="true"></span><span id="healthLabel">Checking services</span></button>
+          <button class="icon-button" data-action="open-account" aria-label="Open account and diagnostics" title="Account and diagnostics"><span aria-hidden="true">⚙</span></button>
+          <button class="avatar" data-action="open-account" aria-label="Account">K</button>
+        </div>
+      </header>
+
+      <main id="main" class="main-content" tabindex="-1">
+        <div id="authPrompt" class="auth-prompt" role="status" hidden><span id="authPromptText"></span><div class="auth-prompt-actions"><button class="button button-secondary button-small" id="authPromptAction" data-action="auth-login">Sign In</button><button class="button button-primary button-small" id="authPromptSignup" data-action="auth-signup">Create Account</button></div></div>
+        <div id="viewRoot" aria-live="polite"></div>
+      </main>
+
+      <nav class="mobile-tabs" aria-label="Mobile navigation">
+        <button data-view="overview" class="active" aria-current="page"><span aria-hidden="true">⌂</span><small>Home</small></button>
+        <button data-view="projects"><span aria-hidden="true">▦</span><small>Projects</small></button>
+        <button data-view="models"><span aria-hidden="true">▤</span><small>Data</small></button>
+        <button data-view="storage"><span aria-hidden="true">▣</span><small>Storage</small></button>
+        <button data-view="account"><span aria-hidden="true">⚙</span><small>More</small></button>
+      </nav>
+    </div>
+  </div>
+
+  <dialog id="actionDialog" class="action-dialog" aria-labelledby="dialogTitle">
+    <form method="dialog" class="dialog-dismiss"><button class="dialog-close" aria-label="Close dialog">×</button></form>
+    <div id="dialogBody"></div>
+  </dialog>
+  <div id="toastRegion" class="toast-region" role="status" aria-live="polite" aria-atomic="true"></div>
+  <div id="loadingBar" class="loading-bar" aria-hidden="true"><span></span></div>
+</body>
+</html>
