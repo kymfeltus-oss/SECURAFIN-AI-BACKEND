@@ -45,7 +45,9 @@ function connectionOptions(env, role) {
   if (!env.BASE_POSTGRES_HOST || !user || !password || !env.BASE_POSTGRES_DB) {
     throw Object.assign(new Error(`Database ${role} connection settings are incomplete.`), { code: "DATABASE_CONFIG_INVALID" });
   }
-  const ssl = env.BASE_DATABASE_SSL === "true" ? { rejectUnauthorized: true } : false;
+  const ssl = env.BASE_DATABASE_SSL === "true"
+    ? { rejectUnauthorized: env.BASE_DATABASE_SSL_VERIFY !== "false" }
+    : false;
   if (env.NODE_ENV === "production" && !ssl) {
     throw Object.assign(new Error("TLS must be enabled for PostgreSQL outside local development."), { code: "DATABASE_TLS_REQUIRED" });
   }

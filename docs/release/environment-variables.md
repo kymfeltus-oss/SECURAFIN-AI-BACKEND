@@ -30,7 +30,8 @@ process (`src/server.js`); "operator" means the administrator commands (`scripts
 | `BASE_POSTGRES_USER` | operator | — (required for operator) | Administrator (schema owner). Migrations, backups, restores, purge. Never set on the service. |
 | `BASE_POSTGRES_PASSWORD` | operator | — | Secret. Never set on the service. |
 | `BASE_POSTGRES_MAINTENANCE_DB` | operator (restore) | `postgres` | Database used to create and drop restore targets. |
-| `BASE_DATABASE_SSL` | both | `false` | **Must be `true` in production.** Verifies the server certificate (`rejectUnauthorized`). |
+| `BASE_DATABASE_SSL` | both | `false` | **Must be `true` in production.** Enables TLS for PostgreSQL. |
+| `BASE_DATABASE_SSL_VERIFY` | both | `true` | Set `false` only when the provider uses a private/self-signed internal certificate (for example, Render internal Postgres); TLS remains enabled. |
 | `NODE_EXTRA_CA_CERTS` | both (Node.js) | unset | Path to the CA bundle that signed the PostgreSQL (and, if private, SMTP) certificate. |
 | `BASE_DATABASE_POOL_MAX` | service | `10` | 1–100 connections per service instance. See the load report before raising it. |
 | `BASE_DATABASE_CONNECT_TIMEOUT_MS` | both | `5000` | Also the longest a request waits for a pooled connection before `503 DATABASE_UNAVAILABLE` (max 30000). |
