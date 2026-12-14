@@ -16,7 +16,7 @@ Requirements: Docker Desktop with Docker Compose and Node.js 20.6 or newer. `npm
 2. `docker compose up -d postgres` starts PostgreSQL on `127.0.0.1:55432` (named persistent volume; the init script creates the restricted runtime login on first start).
 3. `npm ci` installs the pinned `pg` driver exactly as locked.
 4. `npm run db:migrate` applies pending migrations. Rerunning it is safe.
-5. `npm start` serves the API on `BASE_HOST:BASE_PORT` (default `127.0.0.1:4310`). Signup needs SMTP settings (`BASE_SMTP_*`) to send verification email.
+5. `npm run start:local` serves the API on `BASE_HOST:BASE_PORT` (default `127.0.0.1:4310`) using `.env`. In hosted environments such as Render, use `npm start`; the platform supplies environment variables directly. Signup needs SMTP settings (`BASE_SMTP_*`) to send verification email.
 
 Do not use `docker compose down -v` for routine shutdown; it deletes the database volume.
 

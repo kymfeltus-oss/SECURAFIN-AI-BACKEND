@@ -115,7 +115,7 @@ export function createFeltusBaseServer({ env = process.env, database = createDat
     throw new TypeError("realtimeReauthorizeMs must be an integer between 100 and 300000.");
   }
   const port = positivePort(env.BASE_PORT || env.PORT, 4310);
-  const host = env.BASE_HOST || "127.0.0.1";
+  const host = env.BASE_HOST || (env.PORT ? "0.0.0.0" : "127.0.0.1");
   const publicUrl = env.BASE_PUBLIC_URL || `http://${host === "0.0.0.0" ? "127.0.0.1" : host}:${port}`;
   const storageRoot = resolveStorageRoot(env);
   if (env.NODE_ENV === "production" && (!env.BASE_PUBLIC_URL || !/^https:\/\//i.test(env.BASE_PUBLIC_URL))) {

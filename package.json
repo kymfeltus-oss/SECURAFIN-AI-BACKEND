@@ -32,7 +32,8 @@
     "test:release:load": "node tests/release/load-test.mjs",
     "test:release:plans": "node tests/release/rls-plans.mjs",
     "test:storage:descriptors": "node --test tests/storage/descriptors.integration.test.mjs",
-    "start": "node --env-file=.env src/server.js",
+    "start": "node src/server.js",
+    "start:local": "node --env-file=.env src/server.js",
     "provision:sir-network": "node scripts/provision-sir-network.mjs"
   },
   "engines": {
