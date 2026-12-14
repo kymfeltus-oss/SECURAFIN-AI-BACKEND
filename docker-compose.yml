@@ -1,0 +1,23 @@
+services:
+  postgres:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${BASE_POSTGRES_USER:?Set BASE_POSTGRES_USER in .env}
+      POSTGRES_PASSWORD: ${BASE_POSTGRES_PASSWORD:?Set BASE_POSTGRES_PASSWORD in .env}
+      POSTGRES_DB: ${BASE_POSTGRES_DB:?Set BASE_POSTGRES_DB in .env}
+      BASE_RUNTIME_DB_USER: ${BASE_RUNTIME_DB_USER:?Set BASE_RUNTIME_DB_USER in .env}
+      BASE_RUNTIME_DB_PASSWORD: ${BASE_RUNTIME_DB_PASSWORD:?Set BASE_RUNTIME_DB_PASSWORD in .env}
+    ports:
+      - "127.0.0.1:${BASE_POSTGRES_PORT:-55432}:5432"
+    volumes:
+      - feltus_base_postgres:/var/lib/postgresql/data
+      - ./docker/init-runtime-role.sh:/docker-entrypoint-initdb.d/010-runtime-role.sh:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${BASE_POSTGRES_USER} -d ${BASE_POSTGRES_DB}"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+
+volumes:
+  feltus_base_postgres:

@@ -1,0 +1,5 @@
+* text=auto
+# Migration checksums are computed over file bytes; a CRLF checkout would change them.
+*.sql text eol=lf
+# Executed inside the Linux PostgreSQL container.
+*.sh text eol=lf

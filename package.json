@@ -1,0 +1,44 @@
+{
+  "name": "feltus-base",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Standalone FELTUS backend platform",
+  "scripts": {
+    "verify:extraction": "node scripts/verify-source-copies.mjs",
+    "test:compat:auth": "node tests/compat/generated-app-auth.mjs",
+    "db:migrate": "node --env-file=.env scripts/migrate.mjs",
+    "test:database:core": "node --env-file=.env --test tests/database/core.integration.test.mjs",
+    "test:database:recovery": "node --env-file=.env --test --test-concurrency=1 tests/database/recovery.integration.test.mjs",
+    "test:database:migrations": "node --env-file=.env --test tests/database/migrations.integration.test.mjs",
+    "test:backup:project": "node --env-file=.env --test --test-concurrency=1 tests/backup/project.integration.test.mjs",
+    "test:backup:platform": "node --env-file=.env --test --test-concurrency=1 tests/backup/platform.integration.test.mjs",
+    "test:api:integration": "node --env-file=.env --test tests/api/server.integration.test.mjs",
+    "test:api:hardening": "node --env-file=.env --test --test-concurrency=1 tests/api/hardening.integration.test.mjs",
+    "test:api:rate-limit": "node --env-file=.env --test --test-concurrency=1 tests/api/rate-limit.integration.test.mjs",
+    "test:api:storage-list": "node --env-file=.env --test --test-concurrency=1 tests/api/storage-list.integration.test.mjs",
+    "test:api:project-deletion": "node --env-file=.env --test --test-concurrency=1 tests/api/project-deletion.integration.test.mjs",
+    "test:api:smtp": "node scripts/run-smtp-test.mjs",
+    "test:api:entrypoint": "node --env-file=.env --test tests/api/entrypoint.integration.test.mjs",
+    "test:realtime": "node --test tests/realtime/changefeed.test.mjs",
+    "test:unit": "npm run test:realtime && npm run test:compat:auth && node --test tests/backup/archive-path.unit.test.mjs",
+    "test:integration": "node --env-file=.env --test --test-concurrency=1 tests/database/core.integration.test.mjs tests/database/recovery.integration.test.mjs tests/database/migrations.integration.test.mjs tests/database/rls-equivalence.integration.test.mjs tests/api/server.integration.test.mjs tests/api/hardening.integration.test.mjs tests/api/rate-limit.integration.test.mjs tests/api/storage-list.integration.test.mjs tests/api/project-deletion.integration.test.mjs tests/api/entrypoint.integration.test.mjs tests/api/shutdown.integration.test.mjs tests/api/account-security.integration.test.mjs tests/storage/descriptors.integration.test.mjs tests/backup/project.integration.test.mjs tests/backup/platform.integration.test.mjs && node scripts/run-smtp-test.mjs",
+    "test:database:rls": "node --env-file=.env --test tests/database/rls-equivalence.integration.test.mjs",
+    "test:api:shutdown": "node --env-file=.env --test --test-concurrency=1 tests/api/shutdown.integration.test.mjs",
+    "test:api:account-security": "node --env-file=.env --test --test-concurrency=1 tests/api/account-security.integration.test.mjs",
+    "test:release:hosting": "node --test --test-concurrency=1 tests/release/hosting.release.test.mjs",
+    "test:release:upgrade": "node --test --test-concurrency=1 tests/release/upgrade.release.test.mjs",
+    "test:release:restore": "node --test --test-concurrency=1 tests/release/restore-drill.release.test.mjs",
+    "test:release:load": "node tests/release/load-test.mjs",
+    "test:release:plans": "node tests/release/rls-plans.mjs",
+    "test:storage:descriptors": "node --test tests/storage/descriptors.integration.test.mjs",
+    "start": "node --env-file=.env src/server.js",
+    "provision:sir-network": "node scripts/provision-sir-network.mjs"
+  },
+  "engines": {
+    "node": ">=20.6.0"
+  },
+  "dependencies": {
+    "pg": "8.23.1"
+  }
+}
