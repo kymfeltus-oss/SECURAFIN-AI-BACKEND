@@ -1,0 +1,148 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "SecuraFin Project API",
+    "version": "live-verified",
+    "description": "Only the project-models operation is documented here because it is the confirmed live project contract. Governance routes remain pending until deployed and verified."
+  },
+  "servers": [
+    {
+      "url": "https://www.securafinai.com"
+    }
+  ],
+  "paths": {
+    "/api/projects/{projectId}/models": {
+      "get": {
+        "operationId": "getProjectModels",
+        "summary": "List project models",
+        "parameters": [
+          {
+            "name": "projectId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "security": [
+          {
+            "feltusServiceKey": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Project models",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProjectModelsResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid session or project credential"
+          },
+          "403": {
+            "description": "Credential does not allow schema:read"
+          },
+          "404": {
+            "description": "Project not found"
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "feltusServiceKey": {
+        "type": "apiKey",
+        "in": "header",
+        "name": "X-Feltus-Key",
+        "description": "Server-only fb_srv_... service credential. Never expose it in browser code."
+      }
+    },
+    "schemas": {
+      "ProjectModelsResponse": {
+        "type": "object",
+        "required": [
+          "models"
+        ],
+        "properties": {
+          "models": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ProjectModel"
+            }
+          }
+        }
+      },
+      "ProjectModel": {
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "schema_name",
+          "table_name",
+          "created_at",
+          "columns"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string"
+          },
+          "schema_name": {
+            "type": "string"
+          },
+          "table_name": {
+            "type": "string"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "columns": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ModelColumn"
+            }
+          }
+        }
+      },
+      "ModelColumn": {
+        "type": "object",
+        "required": [
+          "name",
+          "type",
+          "nullable"
+        ],
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "type": {
+            "type": "string"
+          },
+          "nullable": {
+            "type": "boolean"
+          }
+        }
+      }
+    }
+  },
+  "x-pending-governance-routes": [
+    "/agent/bootstrap",
+    "/agent/mcp/manifest",
+    "/agent/change-intents",
+    "/agent/change-intents/{id}/validate",
+    "/context",
+    "/memory",
+    "/agents"
+  ]
+}

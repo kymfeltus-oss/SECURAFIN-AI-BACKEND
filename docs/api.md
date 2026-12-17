@@ -38,4 +38,6 @@ and arrays are accepted only for `jsonb` columns, which store them as JSON.
 date and encoding errors are 400; access denials 403; missing resources 404; unique or reference conflicts 409;
 database unavailability, lock or statement timeouts 503. Database messages and SQLSTATEs are never returned.
 
-**Not implemented.** Model or column alteration, declarative functions, OpenAPI description.
+**Not implemented.** Model or column alteration, declarative functions, and the governance routes listed as
+pending in [openapi.json](../openapi.json). The OpenAPI document contains only the live-verified project-models
+operation and must not be read as evidence that governance or bootstrap endpoints are deployed.
