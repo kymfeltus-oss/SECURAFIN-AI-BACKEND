@@ -159,8 +159,12 @@ export function createDatabase({ env = process.env, logger = console, pool = nul
     if (!context || typeof callback !== "function") throw new TypeError("A transaction context and callback are required.");
     const userId = context.userId == null ? "" : String(context.userId);
     const projectId = context.projectId == null ? "" : String(context.projectId).toLowerCase();
-    if ((userId && !UUID.test(userId)) || (projectId && !UUID.test(projectId))) {
+    const agentId = context.agentId == null ? "" : String(context.agentId).toLowerCase();
+    if ((userId && !UUID.test(userId)) || (projectId && !UUID.test(projectId)) || (agentId && !UUID.test(agentId))) {
       throw Object.assign(new TypeError("Transaction identity is invalid."), { code: "DATABASE_CONTEXT_INVALID" });
+    }
+    if (agentId && !projectId) {
+      throw Object.assign(new TypeError("An agent transaction requires a project context."), { code: "DATABASE_CONTEXT_INVALID" });
     }
     if ((context.requireUser && !userId) || (context.requireProject && !projectId)) {
       throw Object.assign(new TypeError("A user and project are required for this transaction."), { code: "DATABASE_CONTEXT_REQUIRED" });
@@ -195,8 +199,8 @@ export function createDatabase({ env = process.env, logger = console, pool = nul
       open = true;
       await client.query("SET LOCAL ROLE feltus_base_runtime");
       await client.query(
-        "SELECT set_config('feltus_base.user_id', $1, true), set_config('feltus_base.project_id', $2, true), set_config('feltus_base.deletion_backup', $3, true), set_config('feltus_base.restore_id', $4, true)",
-        [userId, projectId, context.deletionBackup === true ? "true" : "", context.restoreId ?? ""]
+        "SELECT set_config('feltus_base.user_id', $1, true), set_config('feltus_base.project_id', $2, true), set_config('feltus_base.agent_id', $3, true), set_config('feltus_base.deletion_backup', $4, true), set_config('feltus_base.restore_id', $5, true)",
+        [userId, projectId, agentId, context.deletionBackup === true ? "true" : "", context.restoreId ?? ""]
       );
       const result = await callback(client);
       await client.query("COMMIT");
@@ -227,8 +231,8 @@ export function createDatabase({ env = process.env, logger = console, pool = nul
     }
   }
 
-  async function withProjectTransaction({ userId, projectId, isolation, readOnly, deletionBackup = false, restoreId = null, projectLock = null }, callback) {
-    return withTransaction({ userId, projectId, isolation, readOnly, deletionBackup, restoreId, projectLock, requireUser: true, requireProject: true }, callback);
+  async function withProjectTransaction({ userId, projectId, agentId = null, isolation, readOnly, deletionBackup = false, restoreId = null, projectLock = null }, callback) {
+    return withTransaction({ userId, projectId, agentId, isolation, readOnly, deletionBackup, restoreId, projectLock, requireUser: true, requireProject: true }, callback);
   }
 
   // Holds a PostgreSQL advisory lock on a dedicated connection until release(). Used as a cross-process

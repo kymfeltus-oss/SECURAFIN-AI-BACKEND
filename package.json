@@ -26,6 +26,8 @@
     "test:database:rls": "node --env-file=.env --test tests/database/rls-equivalence.integration.test.mjs",
     "test:api:shutdown": "node --env-file=.env --test --test-concurrency=1 tests/api/shutdown.integration.test.mjs",
     "test:api:account-security": "node --env-file=.env --test --test-concurrency=1 tests/api/account-security.integration.test.mjs",
+    "test:governance:policy": "node --test tests/governance/policy.test.mjs",
+    "test:governance:api": "node --env-file=.env --test --test-concurrency=1 tests/governance/api.integration.test.mjs",
     "test:release:hosting": "node --test --test-concurrency=1 tests/release/hosting.release.test.mjs",
     "test:release:upgrade": "node --test --test-concurrency=1 tests/release/upgrade.release.test.mjs",
     "test:release:restore": "node --test --test-concurrency=1 tests/release/restore-drill.release.test.mjs",

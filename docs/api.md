@@ -18,6 +18,7 @@ and an `X-Request-Id`. Authenticate with `Authorization: Bearer <session token>`
 | `GET, POST /api/projects/:id/api-keys`; `DELETE …/api-keys/:keyId` | Owner/admin session |
 | `GET, POST /api/projects/:id/models` | Member session or key with `schema:read` / `schema:write` |
 | `GET, POST /api/projects/:id/relationships`; `DELETE …/relationships/:id` | As models |
+| Governance agent routes under `/api/projects/:id/governance` | Trusted `fb_srv_...` service key for administration; scoped `fb_agt_...` credential for bootstrap, intents, validation, manifest, and self-activity |
 | `GET, POST, PATCH, DELETE /api/projects/:id/data/:model` | Member session or service key with `data:read` / `data:write` |
 | `GET /api/projects/:id/realtime?model=:model` | Member session (Server-Sent Events) |
 | `GET, POST /api/projects/:id/backups`; `GET …/backups/:backupId/download` | Owner/admin for listing and manual backup; owner/admin as recorded by the backup registry |
@@ -38,6 +39,6 @@ and arrays are accepted only for `jsonb` columns, which store them as JSON.
 date and encoding errors are 400; access denials 403; missing resources 404; unique or reference conflicts 409;
 database unavailability, lock or statement timeouts 503. Database messages and SQLSTATEs are never returned.
 
-**Not implemented.** Model or column alteration, declarative functions, and the governance routes listed as
-pending in [openapi.json](../openapi.json). The OpenAPI document contains only the live-verified project-models
-operation and must not be read as evidence that governance or bootstrap endpoints are deployed.
+**Not implemented.** Model or column alteration and declarative functions. The governance routes in
+[openapi.json](../openapi.json) have native handlers and clean-clone test coverage; production readiness still
+requires deployment, migration, and live acceptance.

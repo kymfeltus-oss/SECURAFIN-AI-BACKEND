@@ -3,7 +3,7 @@
   "info": {
     "title": "SecuraFin Project API",
     "version": "live-verified",
-    "description": "Only the project-models operation is documented here because it is the confirmed live project contract. Governance routes remain pending until deployed and verified."
+    "description": "SecuraFin project-model operations and deterministic coding-agent governance routes implemented by the production backend."
   },
   "servers": [
     {
@@ -52,6 +52,694 @@
             "description": "Project not found"
           }
         }
+      },
+      "post": {
+        "summary": "Create a project model",
+        "operationId": "createProjectModel",
+        "security": [
+          {
+            "feltusServiceKey": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "name",
+                  "columns"
+                ],
+                "properties": {
+                  "name": {
+                    "type": "string"
+                  },
+                  "columns": {
+                    "type": "array",
+                    "maxItems": 50,
+                    "items": {
+                      "type": "object",
+                      "required": [
+                        "name",
+                        "type"
+                      ],
+                      "properties": {
+                        "name": {
+                          "type": "string"
+                        },
+                        "type": {
+                          "type": "string"
+                        },
+                        "nullable": {
+                          "type": "boolean"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "The created model.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "model"
+                  ],
+                  "properties": {
+                    "model": {
+                      "type": "object",
+                      "additionalProperties": true
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/projects/{projectId}/governance/agents": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/ProjectId"
+        }
+      ],
+      "get": {
+        "summary": "List coding agents",
+        "operationId": "listGovernanceAgents",
+        "security": [
+          {
+            "FeltusKey": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Project coding agents.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "agents"
+                  ],
+                  "properties": {
+                    "agents": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/Agent"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "summary": "Register a scoped coding agent",
+        "operationId": "registerGovernanceAgent",
+        "security": [
+          {
+            "FeltusKey": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AgentRegistration"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "The registered agent without a credential.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "agent"
+                  ],
+                  "properties": {
+                    "agent": {
+                      "$ref": "#/components/schemas/Agent"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/projects/{projectId}/governance/agents/{agentId}": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/ProjectId"
+        },
+        {
+          "$ref": "#/components/parameters/AgentId"
+        }
+      ],
+      "get": {
+        "summary": "Get a coding agent",
+        "operationId": "getGovernanceAgent",
+        "security": [
+          {
+            "FeltusKey": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The coding agent.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "agent"
+                  ],
+                  "properties": {
+                    "agent": {
+                      "$ref": "#/components/schemas/Agent"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/projects/{projectId}/governance/agents/{agentId}/key": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/ProjectId"
+        },
+        {
+          "$ref": "#/components/parameters/AgentId"
+        }
+      ],
+      "post": {
+        "summary": "Issue or rotate a coding-agent credential",
+        "description": "Requires a trusted project service credential. The fb_agt_ credential is returned once and only its hash is stored.",
+        "operationId": "issueGovernanceAgentKey",
+        "security": [
+          {
+            "FeltusKey": []
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "The new one-time credential.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "agent",
+                    "credential",
+                    "warning"
+                  ],
+                  "properties": {
+                    "agent": {
+                      "$ref": "#/components/schemas/Agent"
+                    },
+                    "credential": {
+                      "type": "string",
+                      "pattern": "^fb_agt_[a-f0-9]{48}$"
+                    },
+                    "warning": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/projects/{projectId}/governance/agents/{agentId}/revoke": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/ProjectId"
+        },
+        {
+          "$ref": "#/components/parameters/AgentId"
+        }
+      ],
+      "post": {
+        "summary": "Revoke a coding-agent credential",
+        "operationId": "revokeGovernanceAgent",
+        "security": [
+          {
+            "FeltusKey": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The revoked agent.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "agent"
+                  ],
+                  "properties": {
+                    "agent": {
+                      "$ref": "#/components/schemas/Agent"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/projects/{projectId}/governance/bootstrap": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/ProjectId"
+        }
+      ],
+      "post": {
+        "summary": "Bootstrap a coding agent",
+        "description": "Requires an active fb_agt_ credential with governance:bootstrap.",
+        "operationId": "bootstrapGovernanceAgent",
+        "security": [
+          {
+            "FeltusKey": []
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Approved project governance context.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BootstrapResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/projects/{projectId}/governance/protected-components": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/ProjectId"
+        }
+      ],
+      "get": {
+        "summary": "List active protected components",
+        "operationId": "listProtectedComponents",
+        "security": [
+          {
+            "FeltusKey": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Active deterministic protection rules.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "protectedComponents"
+                  ],
+                  "properties": {
+                    "protectedComponents": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/ProtectedComponent"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "summary": "Create a protected component rule",
+        "operationId": "createProtectedComponent",
+        "security": [
+          {
+            "FeltusKey": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ProtectedComponentInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "The new rule and incremented policy version.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "protectedComponent"
+                  ],
+                  "properties": {
+                    "protectedComponent": {
+                      "$ref": "#/components/schemas/ProtectedComponent"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/projects/{projectId}/governance/protected-components/{componentId}": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/ProjectId"
+        },
+        {
+          "$ref": "#/components/parameters/ComponentId"
+        }
+      ],
+      "patch": {
+        "summary": "Update a protected component rule",
+        "operationId": "updateProtectedComponent",
+        "security": [
+          {
+            "FeltusKey": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ProtectedComponentInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The updated rule.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "protectedComponent"
+                  ],
+                  "properties": {
+                    "protectedComponent": {
+                      "$ref": "#/components/schemas/ProtectedComponent"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "summary": "Deactivate a protected component rule",
+        "operationId": "deactivateProtectedComponent",
+        "security": [
+          {
+            "FeltusKey": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The deactivated rule.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "protectedComponent"
+                  ],
+                  "properties": {
+                    "protectedComponent": {
+                      "$ref": "#/components/schemas/ProtectedComponent"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/projects/{projectId}/governance/change-intents": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/ProjectId"
+        }
+      ],
+      "post": {
+        "summary": "Submit a protected-change intent",
+        "operationId": "createChangeIntent",
+        "security": [
+          {
+            "FeltusKey": []
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/IdempotencyKey"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChangeIntentInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "An idempotent replay of an existing intent."
+          },
+          "201": {
+            "description": "A pending change intent.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IntentResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/projects/{projectId}/governance/change-intents/{intentId}": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/ProjectId"
+        },
+        {
+          "$ref": "#/components/parameters/IntentId"
+        }
+      ],
+      "get": {
+        "summary": "Get a change intent and latest decision",
+        "operationId": "getChangeIntent",
+        "security": [
+          {
+            "FeltusKey": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The intent and latest deterministic decision.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IntentWithDecisionResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/projects/{projectId}/governance/change-intents/{intentId}/validate": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/ProjectId"
+        },
+        {
+          "$ref": "#/components/parameters/IntentId"
+        }
+      ],
+      "post": {
+        "summary": "Evaluate a change intent deterministically",
+        "description": "The server-side policy evaluator returns only allowed, blocked, or review_required. No language model participates in the decision.",
+        "operationId": "validateChangeIntent",
+        "security": [
+          {
+            "FeltusKey": []
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The persisted decision.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/projects/{projectId}/governance/manifest": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/ProjectId"
+        }
+      ],
+      "get": {
+        "summary": "Get the governance manifest",
+        "operationId": "getGovernanceManifest",
+        "security": [
+          {
+            "FeltusKey": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Governance capabilities and fingerprint.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ManifestResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/projects/{projectId}/governance/audit": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/ProjectId"
+        }
+      ],
+      "get": {
+        "summary": "Read project governance audit history",
+        "operationId": "getGovernanceAudit",
+        "security": [
+          {
+            "FeltusKey": []
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Limit"
+          },
+          {
+            "$ref": "#/components/parameters/Offset"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Project governance audit events.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EventPage"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/projects/{projectId}/governance/activity": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/ProjectId"
+        }
+      ],
+      "get": {
+        "summary": "Read governance activity",
+        "operationId": "getGovernanceActivity",
+        "security": [
+          {
+            "FeltusKey": []
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Limit"
+          },
+          {
+            "$ref": "#/components/parameters/Offset"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Project-admin events or the authenticated agent's own events.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EventPage"
+                }
+              }
+            }
+          }
+        }
       }
     }
   },
@@ -62,6 +750,12 @@
         "in": "header",
         "name": "X-Feltus-Key",
         "description": "Server-only fb_srv_... service credential. Never expose it in browser code."
+      },
+      "FeltusKey": {
+        "type": "apiKey",
+        "in": "header",
+        "name": "X-Feltus-Key",
+        "description": "Trusted fb_srv_ service key for administration or scoped fb_agt_ coding-agent key for agent operations."
       }
     },
     "schemas": {
@@ -133,16 +827,717 @@
             "type": "boolean"
           }
         }
+      },
+      "Agent": {
+        "type": "object",
+        "required": [
+          "id",
+          "projectId",
+          "displayName",
+          "agentType",
+          "status",
+          "scopes"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "projectId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "displayName": {
+            "type": "string"
+          },
+          "agentType": {
+            "type": "string",
+            "enum": [
+              "codex",
+              "cursor",
+              "claude-code",
+              "custom-mcp-agent"
+            ]
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "active",
+              "revoked"
+            ]
+          },
+          "scopes": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "keyPrefix": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "lastUsedAt": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "revokedAt": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "expiresAt": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          }
+        }
+      },
+      "AgentRegistration": {
+        "type": "object",
+        "required": [
+          "displayName",
+          "agentType"
+        ],
+        "properties": {
+          "displayName": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120
+          },
+          "agentType": {
+            "type": "string",
+            "enum": [
+              "codex",
+              "cursor",
+              "claude-code",
+              "custom-mcp-agent"
+            ]
+          },
+          "scopes": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "expiresAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "ProtectedComponentInput": {
+        "type": "object",
+        "required": [
+          "matcher",
+          "matcherType",
+          "protectionLevel",
+          "allowedOperations",
+          "reviewRequired"
+        ],
+        "properties": {
+          "matcher": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 512
+          },
+          "matcherType": {
+            "type": "string",
+            "enum": [
+              "exact",
+              "prefix"
+            ]
+          },
+          "protectionLevel": {
+            "type": "string",
+            "enum": [
+              "allowed",
+              "review_required",
+              "blocked"
+            ]
+          },
+          "allowedOperations": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "reviewRequired": {
+            "type": "boolean"
+          },
+          "metadata": {
+            "type": "object"
+          }
+        }
+      },
+      "ProtectedComponent": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/ProtectedComponentInput"
+          },
+          {
+            "type": "object",
+            "required": [
+              "id",
+              "projectId",
+              "active"
+            ],
+            "properties": {
+              "id": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "projectId": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "active": {
+                "type": "boolean"
+              },
+              "createdAt": {
+                "type": "string",
+                "format": "date-time"
+              },
+              "updatedAt": {
+                "type": "string",
+                "format": "date-time"
+              }
+            }
+          }
+        ]
+      },
+      "ChangeIntentInput": {
+        "type": "object",
+        "required": [
+          "files",
+          "operation",
+          "reason"
+        ],
+        "properties": {
+          "files": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 200,
+            "items": {
+              "type": "string"
+            }
+          },
+          "components": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "operation": {
+            "type": "string"
+          },
+          "requestedOperation": {
+            "type": "string"
+          },
+          "requestedAction": {
+            "type": "string"
+          },
+          "reason": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 4000
+          },
+          "metadata": {
+            "type": "object"
+          }
+        }
+      },
+      "Intent": {
+        "type": "object",
+        "required": [
+          "id",
+          "projectId",
+          "agentId",
+          "files",
+          "operation",
+          "reason",
+          "status"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "projectId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "agentId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "agent": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Agent"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "files": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "operation": {
+            "type": "string"
+          },
+          "requestedAction": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "reason": {
+            "type": "string"
+          },
+          "metadata": {
+            "type": "object"
+          },
+          "idempotencyKey": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "pending",
+              "allowed",
+              "blocked",
+              "review_required"
+            ]
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "Decision": {
+        "type": "object",
+        "required": [
+          "id",
+          "intentId",
+          "decision",
+          "reasonCodes",
+          "matchedRules",
+          "policyVersion",
+          "governanceFingerprint",
+          "evaluatedAt"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "projectId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "intentId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "agentId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "decision": {
+            "type": "string",
+            "enum": [
+              "allowed",
+              "blocked",
+              "review_required"
+            ]
+          },
+          "reasonCodes": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "matchedRules": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          },
+          "policyVersion": {
+            "type": "integer"
+          },
+          "governanceFingerprint": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "evaluatedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "IntentResponse": {
+        "type": "object",
+        "required": [
+          "intent"
+        ],
+        "properties": {
+          "intent": {
+            "$ref": "#/components/schemas/Intent"
+          },
+          "idempotent": {
+            "type": "boolean"
+          }
+        }
+      },
+      "IntentWithDecisionResponse": {
+        "type": "object",
+        "required": [
+          "intent",
+          "decision"
+        ],
+        "properties": {
+          "intent": {
+            "$ref": "#/components/schemas/Intent"
+          },
+          "decision": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Decision"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        }
+      },
+      "ValidationResponse": {
+        "type": "object",
+        "required": [
+          "intent",
+          "decision"
+        ],
+        "properties": {
+          "intent": {
+            "$ref": "#/components/schemas/Intent"
+          },
+          "decision": {
+            "$ref": "#/components/schemas/Decision"
+          }
+        }
+      },
+      "BootstrapResponse": {
+        "type": "object",
+        "required": [
+          "projectId",
+          "agentId",
+          "agentStatus",
+          "scopes",
+          "policyVersion",
+          "evaluatorVersion",
+          "governanceFingerprint",
+          "protectedComponents",
+          "approvedProjectContext",
+          "governanceCapabilities"
+        ],
+        "properties": {
+          "projectId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "agentId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "agentStatus": {
+            "type": "string"
+          },
+          "scopes": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "policyVersion": {
+            "type": "integer"
+          },
+          "evaluatorVersion": {
+            "type": "string"
+          },
+          "governanceFingerprint": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "protectedComponents": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ProtectedComponent"
+            }
+          },
+          "approvedProjectContext": {
+            "type": "object",
+            "nullable": false,
+            "required": [
+              "projectId",
+              "name",
+              "status",
+              "governance"
+            ],
+            "properties": {
+              "projectId": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "name": {
+                "type": "string"
+              },
+              "status": {
+                "type": "string"
+              },
+              "createdAt": {
+                "type": "string",
+                "format": "date-time"
+              },
+              "updatedAt": {
+                "type": "string",
+                "format": "date-time"
+              },
+              "governance": {
+                "type": "object"
+              }
+            }
+          },
+          "governanceCapabilities": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      },
+      "ManifestResponse": {
+        "type": "object",
+        "required": [
+          "projectId",
+          "agentId",
+          "capabilities",
+          "policyVersion",
+          "governanceFingerprint",
+          "supportedDecisionStates",
+          "auditAvailability"
+        ],
+        "properties": {
+          "projectId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "agentId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "capabilities": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "policyVersion": {
+            "type": "integer"
+          },
+          "governanceFingerprint": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "supportedDecisionStates": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "allowed",
+                "blocked",
+                "review_required"
+              ]
+            }
+          },
+          "auditAvailability": {
+            "type": "string"
+          }
+        }
+      },
+      "EventPage": {
+        "type": "object",
+        "required": [
+          "events",
+          "limit",
+          "offset"
+        ],
+        "properties": {
+          "events": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "id",
+                "project_id",
+                "event_type",
+                "details",
+                "occurred_at"
+              ],
+              "properties": {
+                "id": {
+                  "oneOf": [
+                    {
+                      "type": "integer"
+                    },
+                    {
+                      "type": "string"
+                    }
+                  ]
+                },
+                "project_id": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "agent_id": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "format": "uuid"
+                },
+                "intent_id": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "format": "uuid"
+                },
+                "decision_id": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "format": "uuid"
+                },
+                "event_type": {
+                  "type": "string"
+                },
+                "details": {
+                  "type": "object"
+                },
+                "occurred_at": {
+                  "type": "string",
+                  "format": "date-time"
+                }
+              }
+            }
+          },
+          "limit": {
+            "type": "integer"
+          },
+          "offset": {
+            "type": "integer"
+          }
+        }
+      }
+    },
+    "parameters": {
+      "ProjectId": {
+        "name": "projectId",
+        "in": "path",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "format": "uuid"
+        }
+      },
+      "AgentId": {
+        "name": "agentId",
+        "in": "path",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "format": "uuid"
+        }
+      },
+      "ComponentId": {
+        "name": "componentId",
+        "in": "path",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "format": "uuid"
+        }
+      },
+      "IntentId": {
+        "name": "intentId",
+        "in": "path",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "format": "uuid"
+        }
+      },
+      "IdempotencyKey": {
+        "name": "Idempotency-Key",
+        "in": "header",
+        "required": false,
+        "schema": {
+          "type": "string",
+          "maxLength": 200
+        }
+      },
+      "Limit": {
+        "name": "limit",
+        "in": "query",
+        "required": false,
+        "schema": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 200,
+          "default": 50
+        }
+      },
+      "Offset": {
+        "name": "offset",
+        "in": "query",
+        "required": false,
+        "schema": {
+          "type": "integer",
+          "minimum": 0,
+          "default": 0
+        }
       }
     }
-  },
-  "x-pending-governance-routes": [
-    "/agent/bootstrap",
-    "/agent/mcp/manifest",
-    "/agent/change-intents",
-    "/agent/change-intents/{id}/validate",
-    "/context",
-    "/memory",
-    "/agents"
-  ]
+  }
 }
