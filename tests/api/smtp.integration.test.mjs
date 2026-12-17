@@ -136,7 +136,7 @@ test("SMTP authentication failures do not expose credentials in API logs", async
     const result = await harness.request("/api/auth/signup", {
       method: "POST", body: { email, password: `A strong ${crypto.randomUUID()} password!` }
     });
-    assert.equal(result.status, 500);
+    assert.equal(result.status, 503);
     assert.equal(result.payload.code, "EMAIL_DELIVERY_FAILED");
     const serialized = JSON.stringify(logEntries);
     assert.ok(serialized.includes("EMAIL_DELIVERY_FAILED"), "the API logs a safe failure code");

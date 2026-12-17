@@ -154,7 +154,7 @@ export function createSmtpEmailDelivery({ env = process.env, netModule = net, tl
       expectCode(await reader.read(), [250]);
       await command("QUIT", [221]).catch(() => {});
     } catch (error) {
-      throw Object.assign(new Error("Email delivery failed."), { code: "EMAIL_DELIVERY_FAILED", cause: error });
+      throw Object.assign(new Error("Email delivery failed."), { code: "EMAIL_DELIVERY_FAILED", status: 503, cause: error });
     } finally {
       reader?.close();
       socket?.destroy();

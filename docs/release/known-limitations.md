@@ -39,7 +39,6 @@ General Availability. Security findings are detailed in the [internal security r
 - Platform archives do not include `BASE_BACKUP_ROOT/projects/`; copy that directory separately.
 - A platform restore brings back sessions valid at backup time.
 - Migrations are forward-only; rollback means restoring a backup.
-- SMTP failures return `500 EMAIL_DELIVERY_FAILED`.
 - `BASE_SESSION_SECRET` in `.env.example` is not used.
 
 ## Validation scope

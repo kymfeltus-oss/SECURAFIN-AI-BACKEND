@@ -50,7 +50,7 @@ against the real service or database in this release cycle, not only read.
 | M-2 | Medium | No general API rate limit or per-tenant quota in the service; costly queries (offsets up to 1,000,000, `LIKE`/`ILIKE` filters on unindexed columns) are bounded only by statement design. | Proxy rate limits now; per-tenant quotas and keyset pagination later. |
 | L-1 | Low | `/health` is unauthenticated and reports pool and realtime counts. | Restrict to internal networks at the proxy. |
 | L-2 | Low | Failure log lines include request paths (project ids, object keys). | Treat logs as internal data; optionally hash keys. |
-| L-3 | Low | SMTP delivery failure returns `500 EMAIL_DELIVERY_FAILED` rather than `503`. | Map to 503 so clients retry. |
+| L-3 | Low | **Resolved:** SMTP delivery failures return `503 EMAIL_DELIVERY_FAILED` so clients can retry. | Fixed in the API error classification. |
 | L-4 | Low | `BASE_SESSION_SECRET` is in `.env.example` but unused, which suggests a control that does not exist. | Remove from the template or document as unused (documented). |
 | L-5 | Low | Realtime access changes take effect within the 15 s reauthorization interval; reauthorization errors close streams (fail closed). | Acceptable; document. |
 | L-6 | Low | Readiness does not check that every migration is applied. | Compare the migration ledger with the release at startup. |
