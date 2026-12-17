@@ -20,6 +20,7 @@
   ]);
   const PUBLIC_API_KEY_SCOPE = "schema:read";
   const API_REQUEST_TIMEOUT_MS = 15000;
+  const REQUEST_ERROR_TOAST_COOLDOWN_MS = 5000;
   const state = {
     view: "overview", projectId: null, model: "", selectedBucket: "", loading: 0, realtime: null,
     events: [], authenticated: false, user: null, profile: null, pendingVerificationEmail: null,
@@ -28,6 +29,7 @@
     lastCreatedApiKeySecret: "", showApiSnippet: false
   };
   let refreshPromise = null;
+  let lastRequestErrorToast = null;
 
   async function fetchWithTimeout(input, options) {
     const controller = new AbortController();
@@ -77,6 +79,13 @@
     $("button", item).addEventListener("click", () => item.remove());
     toastRegion.append(item);
     window.setTimeout(() => item.remove(), 7000);
+  }
+
+  function requestErrorToast(key, title, message) {
+    const now = Date.now();
+    if (lastRequestErrorToast?.key === key && now - lastRequestErrorToast.at < REQUEST_ERROR_TOAST_COOLDOWN_MS) return;
+    lastRequestErrorToast = { key, at: now };
+    toast(title, message, "error");
   }
 
   function errorCopy(status, code) {
@@ -199,7 +208,7 @@
         let payload = {};
         try { payload = await response.json(); } catch { /* Keep status-only details for non-JSON responses. */ }
         const [title, message] = errorCopy(response.status, payload.code);
-        if (!quiet) toast(title + " · " + response.status, payload.error || message, "error");
+        if (!quiet) requestErrorToast(`http:${response.status}:${payload.code || ""}`, title + " · " + response.status, payload.error || message);
         throw Object.assign(new Error(payload.error || message), { status: response.status, code: payload.code, payload });
       }
       if (download) return await response.blob();
@@ -210,7 +219,7 @@
         error.status = 0;
         if (!quiet) {
           const [title, message] = errorCopy(0, error.code);
-          toast(title, message, "error");
+          requestErrorToast(`network:${error.code || "CONNECTION_FAILED"}`, title, message);
         }
       }
       throw error;
