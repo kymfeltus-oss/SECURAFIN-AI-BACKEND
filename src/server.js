@@ -16,6 +16,7 @@ import { createStorageRoutes } from "./storage/routes.js";
 import { prepareStorageRoot, resolveStorageRoot } from "./storage/local-store.js";
 import { createProjectBackupService } from "./backup/project.js";
 import { createProjectBackupRoutes } from "./backup/routes.js";
+import { createGovernanceRoutes } from "./api/governance-routes.js";
 
 function positivePort(value, fallback) {
   const parsed = Number.parseInt(value || "", 10);
@@ -138,6 +139,11 @@ export function createFeltusBaseServer({ env = process.env, database = createDat
   });
   const projectBackupService = createProjectBackupService({ database, env, logger });
   const projectRoute = createProjectRoutes({ database, authService, serviceKeyPepper: env.BASE_SERVICE_KEY_PEPPER || "", projectBackupService });
+  const governanceRoute = createGovernanceRoutes({
+    database,
+    serviceKeyPepper: env.BASE_SERVICE_KEY_PEPPER || "",
+    agentKeyPepper: env.BASE_AGENT_KEY_PEPPER || ""
+  });
   const realtimeRoute = createRealtimeRoutes({ database, authService, changefeed, reauthorizeMs: realtimeReauthorizeMs });
   const storageRoute = createStorageRoutes({
     database,
@@ -219,6 +225,7 @@ export function createFeltusBaseServer({ env = process.env, database = createDat
       if (await realtimeRoute(req, res, url)) return;
       if (await storageRoute(req, res, url)) return;
       if (await projectBackupRoute(req, res, url)) return;
+      if (await governanceRoute(req, res, url)) return;
       if (await projectRoute(req, res, url)) return;
       if (url.pathname === "/" && req.method === "GET") {
         return sendJson(res, 200, { name: "FELTUS BASE", version: "0.1.0", status: "standalone" });

@@ -12,6 +12,9 @@ release.** See [known limitations](known-limitations.md) for the GA blockers.
   See the [upgrade guide](upgrade-migration.md).
 - No configuration changes are required. New recommendation: `UV_THREADPOOL_SIZE` 8–16.
 - No new dependencies (runtime dependency remains `pg` 8.23.1).
+- Governance deployment adds forward-only migrations `0024`–`0026` because `0021`–`0023` are already occupied by
+  Render/RLS compatibility migrations. Configure the separate `BASE_AGENT_KEY_PEPPER` before issuing scoped
+  `fb_agt_...` coding-agent credentials.
 
 ## Security and reliability fixes
 

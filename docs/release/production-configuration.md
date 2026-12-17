@@ -56,6 +56,7 @@ authentication limiter sees the proxy's address unless the proxy is the only cli
 | `BASE_RUNTIME_DB_PASSWORD` | service | Change in PostgreSQL and the service together. |
 | `BASE_POSTGRES_PASSWORD` | operator only | No service impact. |
 | `BASE_SERVICE_KEY_PEPPER` | service | Invalidates every project API key and resets rate-limit counters. |
+| `BASE_AGENT_KEY_PEPPER` | service | Invalidates every scoped coding-agent credential. Keep separate from `BASE_SERVICE_KEY_PEPPER`. |
 | `BASE_STORAGE_SIGNING_SECRET` | service | Invalidates outstanding signed file URLs. |
 | `BASE_BACKUP_ENCRYPTION_KEY` | service and operator | Archives are only readable with the key that wrote them; keep old keys escrowed for as long as their archives are retained. |
 | `BASE_SMTP_PASSWORD` | service | Provider-side. |

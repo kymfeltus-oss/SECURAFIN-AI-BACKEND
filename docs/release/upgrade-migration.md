@@ -35,6 +35,17 @@ and rerun. If the new release must be abandoned after migrating, restore the ste
 | `0019_single_role_policy_lookup.sql` | Tested an owner-dependent role-array policy expression to reduce repeated role-function calls. | Brief policy rewrite and table locks; the candidate did not materially improve query time. |
 | `0020_revert_no_gain_role_policy.sql` | Restores the 0018 policy expressions after the 0019 comparison; keeps the statement-level optimization. | Brief policy rewrite and table locks; run with the service stopped. |
 
+## Governance migrations
+
+The production branch already uses migrations `0021`–`0023` for Render/RLS compatibility. Deterministic agent
+governance therefore uses the next available migration numbers:
+
+| Migration | Effect | Locking / duration |
+|---|---|---|
+| `0024_governance.sql` | Adds project-scoped coding-agent credentials, protected components, change intents, decisions, governance policy state, immutable governance audit events, RLS, and restricted authentication functions. | Creates new tables and policies; run with the service stopped. |
+| `0025_governance_agent_policy_read.sql` | Allows an authenticated governance agent to read its project policy and protected-component context during bootstrap while preserving admin-only writes. | Policy replacement on new governance tables; brief table locks. |
+| `0026_revoke_governance_function_public_execute.sql` | Removes `PUBLIC` execution from governance security-definer functions and grants execution only to the runtime role. | Function ACL changes; instant. |
+
 Project archives created before 0017 record the earlier policy text; restores accept that exact earlier
 generation and recreate tables with the current policies (validated by `tests/release/upgrade.release.test.mjs`).
 

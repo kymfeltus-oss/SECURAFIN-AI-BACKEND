@@ -47,6 +47,7 @@ certificate against `~/.postgresql/root.crt` of the operator account (`sslmode=v
 | Variable | Used by | Default | Notes |
 |---|---|---|---|
 | `BASE_SERVICE_KEY_PEPPER` | service | — (required) | At least 32 characters. HMAC pepper for project API keys and for rate-limit keys. Changing it invalidates every API key. |
+| `BASE_AGENT_KEY_PEPPER` | service | — (required for governance agent issuance/authentication) | At least 32 characters. Separate HMAC pepper for scoped `fb_agt_` coding-agent credentials. Changing it invalidates every governance agent credential. |
 | `BASE_STORAGE_SIGNING_SECRET` | service | — (required) | At least 32 bytes. Signs time-limited file URLs. Changing it invalidates outstanding signed URLs only. |
 | `BASE_BACKUP_ENCRYPTION_KEY` | both | — (required for backups) | Exactly 32 random bytes, as 64 hex characters or base64/base64url. Losing it makes every archive unrecoverable; escrow it separately from the archives. |
 | `BASE_STORAGE_ROOT` | both | `./storage` | File storage directory. Private to the service account (directories `700`, files `600`). |
