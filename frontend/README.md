@@ -6,6 +6,7 @@ unchanged in the backend project. The copied legacy console is served inside a
 same-origin iframe, while the Next.js server proxies only `/api/*` and
 `/health*` to the existing Render backend.
 
-Set `BACKEND_API_URL` to the verified HTTPS Render backend origin before
-running the preview or deploying to Vercel. No database credentials belong in
-this frontend.
+For local development, copy `frontend/.env.example`; it targets the backend at
+`http://localhost:4310`. Before deploying this preview to Vercel, set
+`BACKEND_API_URL` to the verified HTTPS Render backend origin. No database
+credentials belong in this frontend.

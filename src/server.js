@@ -13,7 +13,7 @@ import { createDatabase } from "./database/pool.js";
 import { createPostgresChangefeed } from "./realtime/pg-changefeed.js";
 import { createRealtimeRoutes } from "./realtime/http.js";
 import { createStorageRoutes } from "./storage/routes.js";
-import { resolveStorageRoot } from "./storage/local-store.js";
+import { prepareStorageRoot, resolveStorageRoot } from "./storage/local-store.js";
 import { createProjectBackupService } from "./backup/project.js";
 import { createProjectBackupRoutes } from "./backup/routes.js";
 
@@ -193,9 +193,10 @@ export function createFeltusBaseServer({ env = process.env, database = createDat
         const databaseReady = result.rows[0]?.schema_ready === true;
         let storageReady = false;
         try {
-          const storageStat = await fs.lstat(storageRoot);
+          const preparedRoot = await prepareStorageRoot(storageRoot);
+          const storageStat = await fs.lstat(preparedRoot);
           if (storageStat.isDirectory() && !storageStat.isSymbolicLink()) {
-            await fs.access(storageRoot, fsConstants.R_OK | fsConstants.W_OK);
+            await fs.access(preparedRoot, fsConstants.R_OK | fsConstants.W_OK);
             storageReady = true;
           }
         } catch { storageReady = false; }
