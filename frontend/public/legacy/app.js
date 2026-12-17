@@ -19,6 +19,7 @@
     ["*", "All service scopes"]
   ]);
   const PUBLIC_API_KEY_SCOPE = "schema:read";
+  const API_REQUEST_TIMEOUT_MS = 15000;
   const state = {
     view: "overview", projectId: null, model: "", selectedBucket: "", loading: 0, realtime: null,
     events: [], authenticated: false, user: null, profile: null, pendingVerificationEmail: null,
@@ -27,6 +28,21 @@
     lastCreatedApiKeySecret: "", showApiSnippet: false
   };
   let refreshPromise = null;
+
+  async function fetchWithTimeout(input, options) {
+    const controller = new AbortController();
+    const timeoutId = window.setTimeout(() => controller.abort(), API_REQUEST_TIMEOUT_MS);
+    try {
+      return await fetch(input, { ...options, signal: controller.signal });
+    } catch (error) {
+      if (error?.name === "AbortError") {
+        throw Object.assign(new Error("The API request timed out."), { code: "REQUEST_TIMEOUT" });
+      }
+      throw error;
+    } finally {
+      window.clearTimeout(timeoutId);
+    }
+  }
 
   function escapeHtml(value) {
     return String(value ?? "").replace(/[&<>"']/g, char => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[char]);
@@ -68,6 +84,7 @@
     if (status === 403) return ["Access denied", "The server denied this operation" + (code ? " (" + code + ")" : "") + ". PostgreSQL RLS and API authorization enforce project and tenant access."];
     if (status === 404) return ["Not found", "The requested project or resource could not be found. Check the selected project and try again."];
     if (status >= 500) return ["Service unavailable", "The server could not complete the request. Check PostgreSQL readiness, storage availability, and server logs, then retry."];
+    if (status === 0 && code === "REQUEST_TIMEOUT") return ["Connection timed out", `The API did not respond within ${API_REQUEST_TIMEOUT_MS / 1000} seconds. Check service health and try again.`];
     if (status === 0) return ["Connection failed", "The local API could not be reached. Confirm the Base server is running and ready."];
     return ["Request needs attention", "Review the submitted values and try again."];
   }
@@ -136,7 +153,7 @@
       setLoading(1);
       refreshPromise = (async () => {
         try {
-          const response = await fetch("/api/auth/refresh", { method: "POST", credentials: "include", cache: "no-store" });
+          const response = await fetchWithTimeout("/api/auth/refresh", { method: "POST", credentials: "include", cache: "no-store" });
           if (!response.ok) { clearAuthenticatedState(); return false; }
           const result = await response.json();
           state.authenticated = true;
@@ -163,11 +180,11 @@
       return options;
     };
     try {
-      let response = await fetch(path, requestOptions());
+      let response = await fetchWithTimeout(path, requestOptions());
       const routePath = String(path).split("?")[0];
       const authRoute = /^\/api\/auth\/(?:signup|verify|login|refresh|logout|recover|password)$/.test(routePath);
       if (response.status === 401 && !skipAuthRefresh && !authRoute) {
-        if (await refreshSession()) response = await fetch(path, requestOptions());
+        if (await refreshSession()) response = await fetchWithTimeout(path, requestOptions());
         else {
           showAuthPrompt("Your session expired or was revoked. Sign in to continue.");
           render();
@@ -192,7 +209,7 @@
       if (error.status === undefined) {
         error.status = 0;
         if (!quiet) {
-          const [title, message] = errorCopy(0);
+          const [title, message] = errorCopy(0, error.code);
           toast(title, message, "error");
         }
       }
@@ -730,10 +747,19 @@
 
   async function submitAction(form) {
     const actionName = form.dataset.formAction;
+    if (form.dataset.submitting === "true") return;
     if (!state.authenticated && !["auth-login", "auth-signup", "auth-verify", "auth-recover", "auth-password"].includes(actionName)) {
       dialog.close();
       showAuthPrompt("Sign in to use project, data, storage, and recovery actions.", "auth-login", "Sign in");
       return modalForm("Sign in required", "Authenticate with the live API to continue.", "auth-login", `${field("Email", "email", { type: "email", placeholder: "you@example.com" })}${field("Password", "password", { type: "password", placeholder: "Your password" })}`, "Sign in");
+    }
+    form.dataset.submitting = "true";
+    const submitButton = form.querySelector('button[type="submit"]');
+    const submitLabel = submitButton?.textContent || "";
+    if (submitButton) {
+      submitButton.disabled = true;
+      submitButton.setAttribute("aria-busy", "true");
+      submitButton.textContent = "Working…";
     }
     const data = new FormData(form);
     const value = name => data.get(name);
@@ -806,6 +832,15 @@
       }
     } catch (error) {
       if (error.status === undefined) toast("Could not complete action", error.message || "Check the values and try again.", "error");
+    } finally {
+      if (form.dataset.submitting === "true") {
+        delete form.dataset.submitting;
+        if (submitButton?.isConnected) {
+          submitButton.disabled = false;
+          submitButton.removeAttribute("aria-busy");
+          submitButton.textContent = submitLabel;
+        }
+      }
     }
   }
 
