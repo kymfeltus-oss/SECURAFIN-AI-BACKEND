@@ -26,7 +26,7 @@
     events: [], authenticated: false, user: null, profile: null, pendingVerificationEmail: null,
     projects: [], models: [], rows: [], members: [], relationships: [], keys: [], buckets: [],
     usage: {}, objects: [], backups: [], deletedBackups: [], restores: [], health: null,
-    lastCreatedApiKeySecret: "", showApiSnippet: false
+    lastCreatedApiKeySecret: "", lastConnectGuide: "", showApiSnippet: false
   };
   let refreshPromise = null;
   let lastRequestErrorToast = null;
@@ -151,6 +151,7 @@
     state.usage = {};
     state.objects = [];
     state.lastCreatedApiKeySecret = "";
+    state.lastConnectGuide = "";
     state.backups = [];
     state.deletedBackups = [];
     state.restores = [];
@@ -258,6 +259,18 @@
     if (!state.projectId || !modelName) return "Select a live model to generate its REST snippet.";
     const endpoint = `${window.location.origin}/api/projects/${state.projectId}/data/${encodeURIComponent(modelName)}`;
     return `const baseUrl = ${JSON.stringify(window.location.origin)};\nconst tableUrl = ${JSON.stringify(endpoint)};\n\n// GET\nconst rows = await fetch(tableUrl, { credentials: "include" }).then(response => response.json());\n\n// POST\nawait fetch(tableUrl, { method: "POST", credentials: "include", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ /* live ${modelName} fields */ }) });\n\n// PATCH / DELETE\nconst rowUrl = tableUrl + "?id=ROW_ID";\nawait fetch(rowUrl, { method: "PATCH", credentials: "include", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ /* changed fields */ }) });\nawait fetch(rowUrl, { method: "DELETE", credentials: "include" });`;
+  }
+
+  function downloadTextFile(filename, contents) {
+    const blob = new Blob([contents], { type: "text/plain;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = filename;
+    document.body.append(link);
+    link.click();
+    link.remove();
+    window.setTimeout(() => URL.revokeObjectURL(url), 0);
   }
 
   function technicalDetails(project) {
@@ -471,8 +484,11 @@
     const fetchSnippet = `const baseUrl = ${JSON.stringify(baseUrl)};\nconst projectId = ${JSON.stringify(project.id)};\nconst tableName = ${JSON.stringify(modelName)};\nconst bucketName = ${JSON.stringify(bucketName)};\n\nconst response = await fetch(\`${baseUrl}/api/projects/${project.id}${modelPath}\`, {\n  credentials: "include",\n  headers: { "X-Feltus-Key": process.env.SECURAFIN_API_KEY }\n});\nconst data = await response.json();`;
     const realtimeSnippet = `const stream = new EventSource(\`${baseUrl}/api/projects/${project.id}${realtimePath}\`, { withCredentials: true });\nstream.addEventListener("postgres_changes", event => {\n  const change = JSON.parse(event.data);\n  console.log("${modelName || "selected table"} change", change);\n});`;
     const curlSnippet = `curl "${baseUrl}/api/projects/${project.id}${modelPath}" \\\n  -H "X-Feltus-Key: ${apiKey}"`;
+    const guideText = `SECURAFIN-AI CONNECTION GUIDE\n\nBase API URL: ${baseUrl}\nProject ID: ${project.id}\nActive table: ${modelName || "No table created"}\nActive bucket: ${bucketName || "No bucket created"}\n\nENVIRONMENT\n${envSnippet}\n\nJAVASCRIPT FETCH\n${fetchSnippet}\n\nJAVASCRIPT EVENTSOURCE\n${realtimeSnippet}\n\nCURL\n${curlSnippet}\n\nSECURITY\nService keys are server-only credentials. Do not commit this file or expose it in browser code. Rotate the service key if this file is shared or exposed.\n`;
+    state.lastConnectGuide = guideText;
     const copy = value => button("Copy", "copy-connect", "button button-secondary button-small", `data-value="${escapeHtml(value)}"`);
-    modalContent("Connect App", "Use this live project connection from your application. Public keys are limited to schema:read; service keys are server-only credentials.", `<div class="connect-app-summary"><div class="metric-line"><span>Base API URL</span><strong class="mono">${escapeHtml(baseUrl)}</strong></div><div class="metric-line"><span>Project ID</span><strong class="mono">${escapeHtml(project.id)}</strong></div><div class="metric-line"><span>Active table</span><strong class="mono">${escapeHtml(modelName || "No table created")}</strong></div><div class="metric-line"><span>Active bucket</span><strong class="mono">${escapeHtml(bucketName || "No bucket created")}</strong></div></div><div class="connect-key-grid"><div class="callout"><span aria-hidden="true">◌</span><span><strong>Public Key</strong><br>Use an <code>fb_pub_…</code> credential in browser code only for native <code>schema:read</code>.</span></div><div class="callout callout-warn"><span aria-hidden="true">!</span><span><strong>Service Key</strong><br>Use an <code>fb_srv_…</code> credential only on trusted servers. Never ship it to a browser or commit it.</span></div></div><div class="snippet-block"><div class="snippet-heading"><strong>Environment</strong>${copy(envSnippet)}</div><pre class="code-block">${escapeHtml(envSnippet)}</pre></div><div class="snippet-block"><div class="snippet-heading"><strong>JavaScript fetch · ${escapeHtml(modelName || "models")}</strong>${copy(fetchSnippet)}</div><pre class="code-block">${escapeHtml(fetchSnippet)}</pre></div><div class="snippet-block"><div class="snippet-heading"><strong>JavaScript EventSource · ${escapeHtml(modelName || "project stream")}</strong>${copy(realtimeSnippet)}</div><pre class="code-block">${escapeHtml(realtimeSnippet)}</pre></div><div class="snippet-block"><div class="snippet-heading"><strong>curl · ${escapeHtml(bucketName || "project")}</strong>${copy(curlSnippet)}</div><pre class="code-block">${escapeHtml(curlSnippet)}</pre></div>`);
+    const downloadName = `${String(project.name || project.id || "project").replace(/[^A-Za-z0-9._-]+/g, "-").replace(/^-+|-+$/g, "") || "project"}-connection.txt`;
+    modalContent("Connect App", "Use this live project connection from your application. Public keys are limited to schema:read; service keys are server-only credentials.", `<div class="connect-app-summary"><div class="metric-line"><span>Base API URL</span><strong class="mono">${escapeHtml(baseUrl)}</strong></div><div class="metric-line"><span>Project ID</span><strong class="mono">${escapeHtml(project.id)}</strong></div><div class="metric-line"><span>Active table</span><strong class="mono">${escapeHtml(modelName || "No table created")}</strong></div><div class="metric-line"><span>Active bucket</span><strong class="mono">${escapeHtml(bucketName || "No bucket created")}</strong></div></div><div class="connect-key-grid"><div class="callout"><span aria-hidden="true">◌</span><span><strong>Public Key</strong><br>Use an <code>fb_pub_…</code> credential in browser code only for native <code>schema:read</code>.</span></div><div class="callout callout-warn"><span aria-hidden="true">!</span><span><strong>Service Key</strong><br>Use an <code>fb_srv_…</code> credential only on trusted servers. Never ship it to a browser or commit it.</span></div></div><div class="split-actions section-gap"><button type="button" class="button button-primary button-small" data-action="download-connect">Download ${escapeHtml(downloadName)}</button><span class="field-hint">Includes the connection snippets shown below.</span></div><div class="snippet-block"><div class="snippet-heading"><strong>Environment</strong>${copy(envSnippet)}</div><pre class="code-block">${escapeHtml(envSnippet)}</pre></div><div class="snippet-block"><div class="snippet-heading"><strong>JavaScript fetch · ${escapeHtml(modelName || "models")}</strong>${copy(fetchSnippet)}</div><pre class="code-block">${escapeHtml(fetchSnippet)}</pre></div><div class="snippet-block"><div class="snippet-heading"><strong>JavaScript EventSource · ${escapeHtml(modelName || "project stream")}</strong>${copy(realtimeSnippet)}</div><pre class="code-block">${escapeHtml(realtimeSnippet)}</pre></div><div class="snippet-block"><div class="snippet-heading"><strong>curl · ${escapeHtml(bucketName || "project")}</strong>${copy(curlSnippet)}</div><pre class="code-block">${escapeHtml(curlSnippet)}</pre></div>`);
   }
 
   async function action(actionName, element) {
@@ -488,6 +504,13 @@
         case "sidebar-toggle": document.body.classList.toggle("sidebar-collapsed"); return;
         case "global-create": return showCreateLauncher();
         case "connect-app": return showConnectApp();
+        case "download-connect": {
+          if (!state.lastConnectGuide) return toast("Nothing to download", "Open Connect App first to generate the project guide.", "error");
+          const projectName = String(currentProject()?.name || currentProject()?.id || "project").replace(/[^A-Za-z0-9._-]+/g, "-").replace(/^-+|-+$/g, "") || "project";
+          downloadTextFile(`${projectName}-connection.txt`, state.lastConnectGuide);
+          toast("Downloaded", "The project connection guide was saved as a text file.");
+          return;
+        }
         case "new-project": return modalForm("Create a project", "A new isolated project will be created under your signed-in account.", "create-project", field("Project name", "name", { placeholder: "e.g. Customer portal", max: 100, hint: "1–100 characters." }), "Create project");
         case "go-projects": state.view = "projects"; render(); return loadView();
         case "go-models": state.view = "models"; render(); return loadView();
